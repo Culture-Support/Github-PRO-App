@@ -1,0 +1,595 @@
+<!DOCTYPE html>
+<html lang="no" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GitHub Mobil App - Voxel Profil & Maler</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome for ikoner -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Inter & Press Start 2P for voxel-preg -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
+    
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        voxel: ['"Press Start 2P"', 'monospace'],
+                    },
+                    colors: {
+                        gh: {
+                            bg: '#0d1117',
+                            card: '#161b22',
+                            border: '#30363d',
+                            text: '#c9d1d9',
+                            muted: '#8b949e',
+                            accent: '#58a6ff',
+                            green0: '#161b22',
+                            green1: '#0e4429',
+                            green2: '#006d32',
+                            green3: '#26a641',
+                            green4: '#39d353',
+                        }
+                    },
+                    boxShadow: {
+                        'voxel': '4px 4px 0px 0px rgba(0, 0, 0, 0.6)',
+                        'voxel-sm': '2px 2px 0px 0px rgba(0, 0, 0, 0.6)',
+                        'voxel-orange': '4px 4px 0px 0px #c2410c',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        /* Egendefinerte stiler for voxel-estetikk og scrollbar */
+        body {
+            background-color: #090c10;
+            color: #c9d1d9;
+            -webkit-tap-highlight-color: transparent;
+        }
+        .voxel-border {
+            border: 2px solid #30363d;
+            box-shadow: 4px 4px 0px 0px #010409;
+        }
+        .voxel-btn:active {
+            transform: translate(2px, 2px);
+            box-shadow: 2px 2px 0px 0px #010409;
+        }
+        /* Skjul scrollbar for horisontal scrolling i bidragsgraf */
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+        .no-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+        /* Animasjon for fanebytte */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .animate-fade-in {
+            animation: fadeIn 0.2s ease-out forwards;
+        }
+    </style>
+</head>
+<body class="flex justify-center min-h-screen bg-[#010409] sm:py-6">
+
+    <!-- Mobilapp Container -->
+    <div class="w-full max-w-md bg-gh-bg sm:rounded-3xl sm:border-2 sm:border-gh-border flex flex-col justify-between overflow-hidden shadow-2xl relative min-h-screen sm:min-h-[820px]">
+        
+        <!-- Topp-bar (Mobil App Header) -->
+        <header class="sticky top-0 z-20 bg-gh-bg/95 backdrop-blur-md border-b border-gh-border px-4 py-3 flex items-center justify-between">
+            <div class="flex items-center space-x-3">
+                <i class="fab fa-github text-2xl text-white"></i>
+                <span class="font-semibold text-base tracking-tight text-white">Profil</span>
+            </div>
+            <div class="flex items-center space-x-3">
+                <button onclick="showToast('Delte profil-lenke til utklippstavlen!')" class="p-2 text-gh-muted hover:text-white rounded-lg active:bg-gh-card transition">
+                    <i class="fas fa-share-nodes text-lg"></i>
+                </button>
+                <button onclick="toggleThemeAccent()" title="Bytt aksentfarge" class="p-2 text-orange-400 hover:text-orange-300 rounded-lg active:bg-gh-card transition">
+                    <i class="fas fa-cube text-lg"></i>
+                </button>
+            </div>
+        </header>
+
+        <!-- Hovedinnhold (Scrollbart) -->
+        <main class="flex-1 overflow-y-auto pb-24">
+            
+            <!-- Profilseksjon med Voxel-avatar -->
+            <section class="p-4 border-b border-gh-border bg-gradient-to-b from-gh-card/60 to-gh-bg">
+                <div class="flex items-center space-x-4">
+                    <!-- Voxel Avatar SVG (Matchende personens utseende og oransje/grå/svart rutete jakke) -->
+                    <div class="relative shrink-0">
+                        <div class="w-20 h-20 rounded-xl bg-gradient-to-br from-orange-500/20 to-slate-800 border-2 border-orange-500 shadow-voxel overflow-hidden flex items-center justify-center">
+                            <svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges">
+                                <!-- Bakgrunn -->
+                                <rect width="16" height="16" fill="#1e293b"/>
+                                <!-- Hår (tynt lysebrunt/blondt på toppen og sidene) -->
+                                <rect x="5" y="1" width="6" height="1" fill="#a67c52"/>
+                                <rect x="4" y="2" width="2" height="1" fill="#8c6239"/>
+                                <rect x="7" y="2" width="3" height="1" fill="#a67c52"/>
+                                <rect x="11" y="2" width="1" height="1" fill="#8c6239"/>
+                                <rect x="4" y="3" width="1" height="3" fill="#8c6239"/>
+                                <rect x="11" y="3" width="1" height="3" fill="#8c6239"/>
+                                <!-- Ansikt / Hud -->
+                                <rect x="5" y="2" width="6" height="7" fill="#eab696"/>
+                                <rect x="6" y="2" width="1" height="1" fill="#f3c6a8"/>
+                                <rect x="10" y="2" width="1" height="1" fill="#f3c6a8"/>
+                                <!-- Øyne & Øyenbryn -->
+                                <rect x="5" y="4" width="2" height="1" fill="#735132"/>
+                                <rect x="9" y="4" width="2" height="1" fill="#735132"/>
+                                <rect x="6" y="5" width="1" height="1" fill="#334155"/>
+                                <rect x="9" y="5" width="1" height="1" fill="#334155"/>
+                                <!-- Nese & Munn -->
+                                <rect x="7" y="6" width="2" height="1" fill="#d49a79"/>
+                                <rect x="6" y="8" width="4" height="1" fill="#b87b5c"/>
+                                <!-- Hals -->
+                                <rect x="6" y="9" width="4" height="1" fill="#d49a79"/>
+                                <!-- Hvit T-skjorte -->
+                                <rect x="6" y="10" width="4" height="6" fill="#f8fafc"/>
+                                <rect x="7" y="12" width="1" height="1" fill="#334155"/> <!-- Emblem -->
+                                <!-- Rutete jakke (Oransje, grå, svart) -->
+                                <rect x="2" y="10" width="4" height="6" fill="#ea580c"/>
+                                <rect x="10" y="10" width="4" height="6" fill="#ea580c"/>
+                                <!-- Ruter på jakke -->
+                                <rect x="2" y="11" width="4" height="1" fill="#475569"/>
+                                <rect x="10" y="11" width="4" height="1" fill="#475569"/>
+                                <rect x="3" y="10" width="1" height="6" fill="#1e293b"/>
+                                <rect x="12" y="10" width="1" height="6" fill="#1e293b"/>
+                                <rect x="2" y="13" width="4" height="1" fill="#0f172a"/>
+                                <rect x="10" y="13" width="4" height="1" fill="#0f172a"/>
+                                <rect x="2" y="15" width="4" height="1" fill="#64748b"/>
+                                <rect x="10" y="15" width="4" height="1" fill="#64748b"/>
+                            </svg>
+                        </div>
+                        <!-- Status-ikon -->
+                        <span class="absolute -bottom-1 -right-1 bg-gh-card border border-gh-border rounded-md px-1.5 py-0.5 text-xs shadow-voxel-sm" title="Bygger Voxels">
+                            🧱
+                        </span>
+                    </div>
+
+                    <!-- Brukernavn og tittel -->
+                    <div class="flex-1 min-w-0">
+                        <h1 class="text-lg font-bold text-white truncate">VoxelDev_NO</h1>
+                        <p class="text-sm text-gh-muted truncate">@voxel-builder • Han/Ham</p>
+                        <div class="mt-2 inline-flex items-center space-x-1.5 bg-orange-500/10 border border-orange-500/30 text-orange-400 px-2 py-0.5 rounded-md text-xs font-medium">
+                            <i class="fas fa-cubes text-[10px]"></i>
+                            <span>Voxel & 3D Utvikler</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Bio -->
+                <p class="mt-3 text-sm text-gh-text leading-relaxed">
+                    Bygger interaktive voxel-verdener, WebGL-motorer og utviklermaler. Lidenskapelig opptatt av pikselperfekt arkitektur og åpen kildekode.
+                </p>
+
+                <!-- Metadata (Sted, Lenke, Følgere) -->
+                <div class="mt-3 flex flex-wrap gap-y-1.5 gap-x-4 text-xs text-gh-muted">
+                    <span class="flex items-center space-x-1.5">
+                        <i class="fas fa-location-dot text-gh-muted"></i>
+                        <span>Norge</span>
+                    </span>
+                    <span class="flex items-center space-x-1.5">
+                        <i class="fas fa-link text-gh-muted"></i>
+                        <a href="#" onclick="event.preventDefault(); showToast('Åpner voxel-portefølje...')" class="text-gh-accent hover:underline">voxeldev.no</a>
+                    </span>
+                </div>
+
+                <div class="mt-3 flex items-center space-x-4 text-xs">
+                    <span class="text-gh-muted"><strong class="text-white font-semibold">148</strong> følgere</span>
+                    <span class="text-gh-muted">•</span>
+                    <span class="text-gh-muted"><strong class="text-white font-semibold">64</strong> følger</span>
+                </div>
+
+                <!-- Handlingsknapp -->
+                <div class="mt-4 flex space-x-2">
+                    <button id="followBtn" onclick="toggleFollow()" class="flex-1 bg-gh-card hover:bg-[#21262d] text-white font-medium text-sm py-2 px-4 rounded-lg voxel-border voxel-btn transition flex items-center justify-center space-x-2">
+                        <i class="fas fa-user-plus text-xs text-orange-400"></i>
+                        <span>Følg utvikler</span>
+                    </button>
+                    <button onclick="switchTab('templates')" class="bg-orange-600 hover:bg-orange-500 text-white font-medium text-sm py-2 px-3 rounded-lg border-2 border-orange-400 shadow-voxel-sm voxel-btn transition flex items-center justify-center" title="Bruk mal">
+                        <i class="fas fa-layer-group"></i>
+                    </button>
+                </div>
+            </section>
+
+            <!-- Fanemeny (Oversikt, Maler, Repos) -->
+            <nav class="flex border-b border-gh-border bg-gh-bg sticky top-[53px] z-10 px-2">
+                <button onclick="switchTab('overview')" id="tab-overview" class="tab-btn flex-1 py-3 text-xs font-semibold text-white border-b-2 border-orange-500 flex items-center justify-center space-x-1.5 transition">
+                    <i class="fas fa-book-open text-orange-400"></i>
+                    <span>Oversikt</span>
+                </button>
+                <button onclick="switchTab('templates')" id="tab-templates" class="tab-btn flex-1 py-3 text-xs font-semibold text-gh-muted hover:text-white border-b-2 border-transparent flex items-center justify-center space-x-1.5 transition">
+                    <i class="fas fa-clone"></i>
+                    <span>App-Maler</span>
+                    <span class="bg-gh-card text-gh-text px-1.5 py-0.2 rounded-full text-[10px] border border-gh-border">4</span>
+                </button>
+                <button onclick="switchTab('repos')" id="tab-repos" class="tab-btn flex-1 py-3 text-xs font-semibold text-gh-muted hover:text-white border-b-2 border-transparent flex items-center justify-center space-x-1.5 transition">
+                    <i class="fas fa-folder"></i>
+                    <span>Repos</span>
+                    <span class="bg-gh-card text-gh-text px-1.5 py-0.2 rounded-full text-[10px] border border-gh-border">18</span>
+                </button>
+            </nav>
+
+            <!-- FANE 1: OVERSIKT (Contributions Mal & Pinned) -->
+            <div id="content-overview" class="p-4 space-y-5 animate-fade-in">
+                
+                <!-- Contributions Mal (Voxel Bidragsgraf) -->
+                <div class="bg-gh-card rounded-xl p-3.5 voxel-border">
+                    <div class="flex items-center justify-between mb-2">
+                        <div class="flex items-center space-x-2">
+                            <i class="fas fa-th text-gh-green3 text-sm"></i>
+                            <h2 class="text-xs font-semibold uppercase tracking-wider text-gh-text">Voxel Contributions</h2>
+                        </div>
+                        <select id="yearSelect" onchange="regenerateGraph()" class="bg-gh-bg text-xs text-gh-muted border border-gh-border rounded px-2 py-0.5 focus:outline-none">
+                            <option value="2026">2026 (1,284)</option>
+                            <option value="2025">2025 (942)</option>
+                        </select>
+                    </div>
+
+                    <!-- Interaktiv Voxel Graf Grid -->
+                    <div class="overflow-x-auto no-scrollbar py-1">
+                        <div id="contribution-grid" class="grid grid-flow-col grid-rows-7 gap-1 min-w-max">
+                            <!-- Genereres dynamisk via JS -->
+                        </div>
+                    </div>
+
+                    <!-- Forklaring og mal-kontroll -->
+                    <div class="mt-2.5 pt-2 border-t border-gh-border/60 flex items-center justify-between text-[11px] text-gh-muted">
+                        <span id="cell-info" class="truncate max-w-[180px]">Trykk på en voxel-rute for detaljer</span>
+                        <div class="flex items-center space-x-1">
+                            <span>Mindre</span>
+                            <span class="w-2.5 h-2.5 rounded-[2px] bg-gh-green0 border border-gh-border"></span>
+                            <span class="w-2.5 h-2.5 rounded-[2px] bg-gh-green1"></span>
+                            <span class="w-2.5 h-2.5 rounded-[2px] bg-gh-green2"></span>
+                            <span class="w-2.5 h-2.5 rounded-[2px] bg-gh-green3"></span>
+                            <span class="w-2.5 h-2.5 rounded-[2px] bg-gh-green4"></span>
+                            <span>Mer</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Festede Prosjekter (Pinned) -->
+                <div>
+                    <div class="flex items-center justify-between mb-2.5">
+                        <h3 class="text-xs font-semibold uppercase tracking-wider text-gh-muted flex items-center space-x-1.5">
+                            <i class="fas fa-thumbtack text-orange-400"></i>
+                            <span>Festede Voxel-Prosjekter</span>
+                        </h3>
+                    </div>
+
+                    <div class="space-y-3">
+                        <!-- Kort 1 -->
+                        <div class="bg-gh-card rounded-xl p-3.5 voxel-border hover:border-gh-muted transition">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-cube text-orange-400"></i>
+                                    <span class="font-semibold text-sm text-gh-accent">voxel-engine-mobile</span>
+                                </div>
+                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border border-gh-border text-gh-muted">Public</span>
+                            </div>
+                            <p class="mt-1.5 text-xs text-gh-muted">Lettvekts 3D voxel-renderer optimalisert for berøringsskjermer og mobile nettlesere.</p>
+                            <div class="mt-3 flex items-center space-x-4 text-xs text-gh-muted">
+                                <span class="flex items-center space-x-1">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-yellow-400"></span>
+                                    <span>TypeScript</span>
+                                </span>
+                                <span class="flex items-center space-x-1">
+                                    <i class="far fa-star text-yellow-500"></i>
+                                    <span>342</span>
+                                </span>
+                                <span class="flex items-center space-x-1">
+                                    <i class="fas fa-code-branch"></i>
+                                    <span>48</span>
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Kort 2 -->
+                        <div class="bg-gh-card rounded-xl p-3.5 voxel-border hover:border-gh-muted transition">
+                            <div class="flex items-center justify-between">
+                                <div class="flex items-center space-x-2">
+                                    <i class="fas fa-mobile-screen text-gh-green3"></i>
+                                    <span class="font-semibold text-sm text-gh-accent">gh-mobile-voxel-ui</span>
+                                </div>
+                                <span class="text-[10px] font-medium px-2 py-0.5 rounded-full border border-orange-500/40 bg-orange-500/10 text-orange-300">Template</span>
+                            </div>
+                            <p class="mt-1.5 text-xs text-gh-muted">Komplett UI-mal for GitHub-klienter med isometrisk voxel-grafikk og bidragskart.</p>
+                            <div class="mt-3 flex items-center space-x-4 text-xs text-gh-muted">
+                                <span class="flex items-center space-x-1">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-orange-500"></span>
+                                    <span>HTML / Tailwind</span>
+                                </span>
+                                <span class="flex items-center space-x-1">
+                                    <i class="far fa-star text-yellow-500"></i>
+                                    <span>198</span>
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FANE 2: APP-MALER & CONTRIBUTIONS MALER -->
+            <div id="content-templates" class="hidden p-4 space-y-4 animate-fade-in">
+                <div class="bg-orange-500/10 border border-orange-500/30 rounded-xl p-3 flex items-start space-x-3">
+                    <i class="fas fa-wand-magic-sparkles text-orange-400 mt-0.5"></i>
+                    <div>
+                        <h3 class="text-xs font-bold text-white">Klare til bruk: GitHub & Voxel Maler</h3>
+                        <p class="text-xs text-gh-muted mt-0.5">Velg en mal for å kopiere oppsettet til ditt eget repository eller tilpasse bidragsgrafen.</p>
+                    </div>
+                </div>
+
+                <!-- Mal-kort liste -->
+                <div class="space-y-3">
+                    <!-- Mal 1: Contributions Graph Template -->
+                    <div class="bg-gh-card rounded-xl p-4 voxel-border">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-voxel text-gh-green4 uppercase">Graf-mal</span>
+                                <h4 class="font-bold text-sm text-white mt-1">Isometric Voxel Contributions</h4>
+                            </div>
+                            <button onclick="copyTemplateCode('voxel-graph')" class="bg-gh-bg hover:bg-gh-border text-xs text-white px-2.5 py-1.5 rounded-lg border border-gh-border flex items-center space-x-1.5 active:scale-95 transition">
+                                <i class="far fa-copy"></i>
+                                <span>Kopier YAML</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gh-muted mt-1.5">GitHub Action-mal som genererer en 3D voxel-versjon av dine daglige commits automatisk hver natt.</p>
+                        <div class="mt-3 bg-gh-bg p-2 rounded border border-gh-border font-mono text-[11px] text-gh-green3 overflow-x-auto">
+                            uses: voxeldev/voxel-contrib-action@v2
+                        </div>
+                    </div>
+
+                    <!-- Mal 2: Mobile App Starter -->
+                    <div class="bg-gh-card rounded-xl p-4 voxel-border">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-voxel text-orange-400 uppercase">App-mal</span>
+                                <h4 class="font-bold text-sm text-white mt-1">GitHub Mobile Client Starter</h4>
+                            </div>
+                            <button onclick="copyTemplateCode('mobile-starter')" class="bg-gh-bg hover:bg-gh-border text-xs text-white px-2.5 py-1.5 rounded-lg border border-gh-border flex items-center space-x-1.5 active:scale-95 transition">
+                                <i class="far fa-copy"></i>
+                                <span>Bruk mal</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gh-muted mt-1.5">Responsivt mobilgrensesnitt med bunn-navigasjon, pull-request visning og mørk modus.</p>
+                        <div class="mt-3 flex gap-2">
+                            <span class="text-[10px] bg-gh-bg px-2 py-0.5 rounded border border-gh-border text-gh-muted">PWA Klar</span>
+                            <span class="text-[10px] bg-gh-bg px-2 py-0.5 rounded border border-gh-border text-gh-muted">REST & GraphQL</span>
+                        </div>
+                    </div>
+
+                    <!-- Mal 3: Issue & PR Template -->
+                    <div class="bg-gh-card rounded-xl p-4 voxel-border">
+                        <div class="flex justify-between items-start">
+                            <div>
+                                <span class="text-[10px] font-voxel text-gh-accent uppercase">Repo-mal</span>
+                                <h4 class="font-bold text-sm text-white mt-1">Voxel Asset PR & Issue Mal</h4>
+                            </div>
+                            <button onclick="copyTemplateCode('issue-template')" class="bg-gh-bg hover:bg-gh-border text-xs text-white px-2.5 py-1.5 rounded-lg border border-gh-border flex items-center space-x-1.5 active:scale-95 transition">
+                                <i class="far fa-copy"></i>
+                                <span>Kopier MD</span>
+                            </button>
+                        </div>
+                        <p class="text-xs text-gh-muted mt-1.5">Standardisert mal for innlevering av .vox-modeller, shaders og skjermbilder i GitHub Issues.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- FANE 3: REPOSITORIES -->
+            <div id="content-repos" class="hidden p-4 space-y-3 animate-fade-in">
+                <div class="relative">
+                    <i class="fas fa-search absolute left-3 top-2.5 text-gh-muted text-xs"></i>
+                    <input type="text" id="repoSearch" onkeyup="filterRepos()" placeholder="Finn et voxel-repository..." class="w-full bg-gh-card border border-gh-border rounded-lg pl-8 pr-3 py-2 text-xs text-white placeholder-gh-muted focus:outline-none focus:border-orange-500">
+                </div>
+
+                <div id="repo-list" class="space-y-2.5">
+                    <div class="repo-item bg-gh-card p-3.5 rounded-xl border border-gh-border">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-sm text-gh-accent">voxel-world-generator</span>
+                            <span class="text-[10px] text-gh-muted">Oppdatert 2t siden</span>
+                        </div>
+                        <p class="text-xs text-gh-muted mt-1">Prosedyregenerert terreng med Perlin-støy og chunk-lasting.</p>
+                        <div class="mt-2 flex items-center space-x-3 text-[11px] text-gh-muted">
+                            <span><i class="fas fa-circle text-blue-400 text-[8px] mr-1"></i>Rust</span>
+                            <span><i class="far fa-star mr-1"></i>89</span>
+                        </div>
+                    </div>
+
+                    <div class="repo-item bg-gh-card p-3.5 rounded-xl border border-gh-border">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-sm text-gh-accent">magica-voxel-shaders</span>
+                            <span class="text-[10px] text-gh-muted">Oppdatert 3d siden</span>
+                        </div>
+                        <p class="text-xs text-gh-muted mt-1">Samling av GLSL-shadere for lys, skygge og vann i voxel-scener.</p>
+                        <div class="mt-2 flex items-center space-x-3 text-[11px] text-gh-muted">
+                            <span><i class="fas fa-circle text-purple-400 text-[8px] mr-1"></i>GLSL</span>
+                            <span><i class="far fa-star mr-1"></i>215</span>
+                        </div>
+                    </div>
+
+                    <div class="repo-item bg-gh-card p-3.5 rounded-xl border border-gh-border">
+                        <div class="flex justify-between items-center">
+                            <span class="font-semibold text-sm text-gh-accent">github-contrib-3d-widget</span>
+                            <span class="text-[10px] text-gh-muted">Oppdatert 1u siden</span>
+                        </div>
+                        <p class="text-xs text-gh-muted mt-1">Embeddable Three.js widget som viser GitHub-profilen din som en øy.</p>
+                        <div class="mt-2 flex items-center space-x-3 text-[11px] text-gh-muted">
+                            <span><i class="fas fa-circle text-yellow-400 text-[8px] mr-1"></i>JavaScript</span>
+                            <span><i class="far fa-star mr-1"></i>412</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+        </main>
+
+        <!-- Bunn-navigasjon (Mobil App Tab Bar) -->
+        <footer class="sticky bottom-0 z-20 bg-gh-card/95 backdrop-blur-md border-t border-gh-border px-2 py-2 flex justify-around items-center text-[10px] font-medium text-gh-muted">
+            <button onclick="showToast('Hjem-feed valgt')" class="flex flex-col items-center p-1.5 hover:text-white transition">
+                <i class="fas fa-house text-base mb-1"></i>
+                <span>Hjem</span>
+            </button>
+            <button onclick="showToast('Varsler: 3 nye stjerner på voxel-engine!')" class="relative flex flex-col items-center p-1.5 hover:text-white transition">
+                <i class="far fa-bell text-base mb-1"></i>
+                <span>Innboks</span>
+                <span class="absolute top-1 right-2 w-2 h-2 bg-orange-500 rounded-full"></span>
+            </button>
+            <button onclick="switchTab('templates')" class="flex flex-col items-center p-1.5 hover:text-white transition">
+                <i class="fas fa-compass text-base mb-1"></i>
+                <span>Maler</span>
+            </button>
+            <button onclick="switchTab('overview')" class="flex flex-col items-center p-1.5 text-orange-400 transition">
+                <div class="w-5 h-5 rounded-md bg-orange-500/20 border border-orange-500 flex items-center justify-center mb-0.5">
+                    <i class="fas fa-user text-[10px]"></i>
+                </div>
+                <span>Profil</span>
+            </button>
+        </footer>
+
+        <!-- Toast / Meldingsboks (Erstatter alert) -->
+        <div id="toast" class="fixed bottom-20 left-1/2 -translate-x-1/2 bg-gh-card border-2 border-orange-500 text-white text-xs font-medium px-4 py-2.5 rounded-xl shadow-voxel opacity-0 pointer-events-none transition-all duration-300 z-50 flex items-center space-x-2 whitespace-nowrap">
+            <i class="fas fa-check-circle text-orange-400"></i>
+            <span id="toast-msg">Handling utført</span>
+        </div>
+
+    </div>
+
+    <!-- JavaScript for interaktivitet -->
+    <script>
+        // Generer Voxel Contribution Grid (20 uker x 7 dager)
+        function regenerateGraph() {
+            const grid = document.getElementById('contribution-grid');
+            grid.innerHTML = '';
+            const colors = ['bg-gh-green0 border border-gh-border/50', 'bg-gh-green1', 'bg-gh-green2', 'bg-gh-green3', 'bg-gh-green4'];
+            const totalCells = 20 * 7; // 140 dager vist i mobilvisning
+
+            for (let i = 0; i < totalCells; i++) {
+                // Lag et realistisk mønster med høyere aktivitet på hverdager
+                const dayOfWeek = i % 7;
+                let level = 0;
+                const rand = Math.random();
+
+                if (dayOfWeek !== 0 && dayOfWeek !== 6) {
+                    if (rand > 0.75) level = 4;
+                    else if (rand > 0.5) level = 3;
+                    else if (rand > 0.25) level = 2;
+                    else if (rand > 0.1) level = 1;
+                } else {
+                    if (rand > 0.6) level = 2;
+                    else if (rand > 0.3) level = 1;
+                }
+
+                const commits = level === 0 ? 0 : level * Math.floor(Math.random() * 4 + 2);
+                const cell = document.createElement('button');
+                cell.className = `w-3.5 h-3.5 rounded-[3px] ${colors[level]} hover:ring-2 hover:ring-orange-400 transition-transform active:scale-125 focus:outline-none`;
+                cell.setAttribute('aria-label', `${commits} commits`);
+                
+                cell.onclick = () => {
+                    document.getElementById('cell-info').innerHTML = 
+                        `<span class="text-white font-semibold">${commits} voxel-commits</span> på dag #${i + 1}`;
+                };
+
+                grid.appendChild(cell);
+            }
+        }
+
+        // Bytte mellom faner (Oversikt, App-Maler, Repos)
+        function switchTab(tabName) {
+            // Skjul alle innholdspaneler
+            ['overview', 'templates', 'repos'].forEach(name => {
+                document.getElementById(`content-${name}`).classList.add('hidden');
+                const btn = document.getElementById(`tab-${name}`);
+                btn.classList.remove('text-white', 'border-orange-500');
+                btn.classList.add('text-gh-muted', 'border-transparent');
+            });
+
+            // Vis valgt fane
+            document.getElementById(`content-${tabName}`).classList.remove('hidden');
+            const activeBtn = document.getElementById(`tab-${tabName}`);
+            activeBtn.classList.remove('text-gh-muted', 'border-transparent');
+            activeBtn.classList.add('text-white', 'border-orange-500');
+        }
+
+        // Følg / Avfølg knapp
+        let isFollowing = false;
+        function toggleFollow() {
+            isFollowing = !isFollowing;
+            const btn = document.getElementById('followBtn');
+            if (isFollowing) {
+                btn.innerHTML = `<i class="fas fa-check text-xs text-gh-green4"></i><span>Følger</span>`;
+                btn.classList.add('border-gh-green3');
+                showToast('Du følger nå VoxelDev_NO!');
+            } else {
+                btn.innerHTML = `<i class="fas fa-user-plus text-xs text-orange-400"></i><span>Følg utvikler</span>`;
+                btn.classList.remove('border-gh-green3');
+                showToast('Sluttet å følge VoxelDev_NO');
+            }
+        }
+
+        // Kopier malkode til utklippstavle
+        function copyTemplateCode(type) {
+            let textToCopy = '';
+            if (type === 'voxel-graph') {
+                textToCopy = `name: Generate Voxel Contributions\non:\n  schedule:\n    - cron: "0 0 * * *"\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - uses: voxeldev/voxel-contrib-action@v2`;
+            } else if (type === 'mobile-starter') {
+                textToCopy = `npx create-voxel-gh-app@latest my-mobile-profile`;
+            } else {
+                textToCopy = `### Voxel Asset Beskrivelse\n- **Oppløsning:** 32x32x32\n- **Format:** .vox / .glb\n- **Forhåndsvisning:** [Legg ved skjermbilde]`;
+            }
+
+            // Bruk textarea + execCommand for pålitelig kopiering
+            const el = document.createElement('textarea');
+            el.value = textToCopy;
+            document.body.appendChild(el);
+            el.select();
+            document.execCommand('copy');
+            document.body.removeChild(el);
+
+            showToast('Mal kopiert til utklippstavlen!');
+        }
+
+        // Filtrer repositories
+        function filterRepos() {
+            const query = document.getElementById('repoSearch').value.toLowerCase();
+            const items = document.querySelectorAll('.repo-item');
+            items.forEach(item => {
+                const text = item.innerText.toLowerCase();
+                item.style.display = text.includes(query) ? 'block' : 'none';
+            });
+        }
+
+        // Vis melding (Toast)
+        let toastTimeout;
+        function showToast(message) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-msg').innerText = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            toast.classList.add('opacity-100', 'translate-y-0');
+
+            clearTimeout(toastTimeout);
+            toastTimeout = setTimeout(() => {
+                toast.classList.remove('opacity-100', 'translate-y-0');
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2500);
+        }
+
+        // Bytt voxel-aksent
+        function toggleThemeAccent() {
+            showToast('Voxel 3D-modus er aktivert');
+        }
+
+        // Initialiser graf ved oppstart
+        window.onload = () => {
+            regenerateGraph();
+        };
+    </script>
+</body>
+</html>
